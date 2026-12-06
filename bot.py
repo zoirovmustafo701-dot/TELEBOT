@@ -5,12 +5,12 @@ import time
 import os
 from flask import Flask
 from threading import Thread
-from pymongo import MongoClient # Библиотека для базы данных
+from pymongo import MongoClient 
 
 # --- НАСТРОЙКИ ---
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-MONGO_URI = os.environ.get("MONGO_URI", "") # Ссылка на базу данных
+MONGO_URI = os.environ.get("MONGO_URI", "") 
 
 bot = telebot.TeleBot(BOT_TOKEN)
 client = genai.Client(api_key=GEMINI_API_KEY)
@@ -18,9 +18,9 @@ client = genai.Client(api_key=GEMINI_API_KEY)
 # --- ПОДКЛЮЧЕНИЕ К MONGODB ---
 try:
     mongo_client = MongoClient(MONGO_URI)
-    db = mongo_client["oisha_shop_db"]
+    db = mongo_client["layla_luxe_db"]
     collection = db["tovary"]
-    print("Успешное подключение к базе данных MongoDB!")
+    print("Успешное подключение к базе данных MongoDB (Layla Luxe)!")
 except Exception as e:
     print(f"ОШИБКА ПОДКЛЮЧЕНИЯ К БАЗЕ: {e}")
 
@@ -28,7 +28,7 @@ except Exception as e:
 app = Flask('')
 @app.route('/')
 def home():
-    return "Bot Oisha Shop is alive!"
+    return "Bot Layla Luxe is alive!"
 def run_flask():
     port = int(os.environ.get('PORT', 8080))
     app.run(host='0.0.0.0', port=port)
@@ -40,9 +40,9 @@ def keep_alive():
 MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest']
 
 SYSTEM_PROMPT = """
-Ты — вежливый и умный консультант магазина одежды "Oisha Shop".
+Ты — вежливый и умный консультант магазина одежды и уюта "Layla Luxe".
 Отвечай кратко, дружелюбно на русском и таджикском языке. 
-Если клиент спрашивает про заказ, говори: "Зайдите на наш Instagram @oisha_shop_1989 и напишите в Direct".
+Если клиент спрашивает про заказ, говори: "Зайдите на наш Instagram @laylaluxe.shop и напишите в Direct".
 """
 
 user_states = {} 
@@ -85,7 +85,7 @@ def delete_item_from_db(nazvanie):
 @bot.message_handler(commands=['start'])
 def start_message(message):
     user_states[message.chat.id] = None 
-    bot.reply_to(message, "Здравствуйте! Добро пожаловать в Oisha Shop! 👗 Я ваш ИИ-помощник. Нажмите 'Меню', чтобы увидеть команды.")
+    bot.reply_to(message, "Здравствуйте! Добро пожаловать в Layla Luxe! 👗✨ Я ваш ИИ-помощник. Нажмите 'Меню', чтобы увидеть команды. Напишите название товара, и я найду его для вас.")
 
 @bot.message_handler(commands=['catalog'])
 def catalog_message(message):
@@ -110,7 +110,7 @@ def cancel_message(message):
 @bot.message_handler(commands=['help'])
 def help_message(message):
     user_states[message.chat.id] = None
-    text = '🤖 <b>Помощь:</b>\n\nНапишите название товара, и я найду его.\n\nДля заказа пишите в Instagram: <a href="https://instagram.com/oisha_shop_1989">oisha_shop_1989</a>'
+    text = '🤖 <b>Помощь:</b>\n\nНапишите название товара, и я найду его.\n\nДля заказа пишите в Instagram: <a href="https://instagram.com/laylaluxe.shop">laylaluxe.shop</a>'
     bot.reply_to(message, text, parse_mode='HTML')
 
 # --- АДМИНКА ---
@@ -215,7 +215,7 @@ def handle_text(message):
         return
 
     if "заказ" in text_lower or "тавр" in text_lower or "фармоиш" in text_lower or "харид" in text_lower:
-        answer = 'Зайдите на наш <a href="https://instagram.com/oisha_shop_1989">Instagram</a> и напишите в Direct. 👗✨'
+        answer = 'Зайдите на наш <a href="https://instagram.com/laylaluxe.shop">Instagram</a> и напишите в Direct. 👗✨'
         bot.reply_to(message, answer, parse_mode='HTML')
         return 
     
@@ -253,7 +253,7 @@ def handle_text(message):
 # --- ЗАПУСК ---
 if __name__ == "__main__":
     keep_alive()
-    print("Бот подключен к базе данных и запущен!")
+    print("Бот Layla Luxe подключен к базе данных и запущен!")
     while True:
         try:
             bot.polling(none_stop=True, timeout=30)
