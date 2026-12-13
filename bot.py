@@ -6,6 +6,7 @@ import os
 from flask import Flask
 from threading import Thread
 from pymongo import MongoClient 
+import urllib.request # ИСПОЛЬЗУЕМ ВСТРОЕННУЮ БИБЛИОТЕКУ ДЛЯ ПИНГА
 
 # --- НАСТРОЙКИ ---
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
@@ -24,17 +25,44 @@ try:
 except Exception as e:
     print(f"ОШИБКА ПОДКЛЮЧЕНИЯ К БАЗЕ: {e}")
 
-# --- МИНИ-САЙТ ДЛЯ RENDER ---
+# --- МИНИ-САЙТ И АВТО-ПИНГ ДЛЯ RENDER ---
 app = Flask('')
+
 @app.route('/')
 def home():
-    return "Bot Layla Luxe is alive!"
+    return "Bot Layla Luxe is alive and working!"
+
 def run_flask():
     port = int(os.environ.get('PORT', 8080))
     app.run(host='0.0.0.0', port=port)
+
+def self_ping():
+    """Авто-пинг, чтобы Render не засыпал"""
+    url = os.environ.get("RENDER_EXTERNAL_URL")
+    if not url:
+        print("⚠️ RENDER_EXTERNAL_URL не найден. Авто-пинг отключен (работает локально).")
+        return
+    
+    print(f"🔄 Авто-пинг Layla Luxe активирован для: {url}")
+    while True:
+        time.sleep(180) # 180 секунд = 3 минуты
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=10) as response:
+                print(f"🔄 Самопроверка Layla Luxe прошла: HTTP {response.status}")
+        except Exception as e:
+            print(f"❌ Ошибка самопроверки: {e}")
+
 def keep_alive():
-    t = Thread(target=run_flask)
-    t.start()
+    # 1. Запускаем веб-сервер
+    t1 = Thread(target=run_flask)
+    t1.daemon = True
+    t1.start()
+    
+    # 2. Запускаем авто-пинг в фоне
+    t2 = Thread(target=self_ping)
+    t2.daemon = True
+    t2.start()
 
 # --- ОСТАЛЬНОЙ КОД ---
 MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest']
@@ -81,7 +109,6 @@ def delete_item_from_db(nazvanie):
     collection.delete_one({"_id": nazvanie})
 
 # --- КОМАНДЫ ---
-
 @bot.message_handler(commands=['start'])
 def start_message(message):
     user_states[message.chat.id] = None 
@@ -253,7 +280,7 @@ def handle_text(message):
 # --- ЗАПУСК ---
 if __name__ == "__main__":
     keep_alive()
-    print("Бот Layla Luxe подключен к базе данных и запущен!")
+    print("Бот Layla Luxe подключен к базе данных и запущен с авто-пингом!")
     while True:
         try:
             bot.polling(none_stop=True, timeout=30)
